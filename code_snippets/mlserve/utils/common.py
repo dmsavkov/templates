@@ -1,9 +1,12 @@
+import os
 from typing import List
 import pandas as pd
 import numpy as np
 import warnings
 from dataclasses import replace
 import datetime
+from pathlib import Path
+import pickle
 
 def get_current_time():
     return datetime.datetime.strftime(datetime.datetime.now(), "%Y-%m-%d_%H-%M-%S")
@@ -94,4 +97,28 @@ def reset_cat_cols_dfs(dfs: List[pd.DataFrame]):
         for i in range(len(dfs)):
             dfs[i][col] = pd.Categorical(dfs[i][col], categories=common_cat_values)
     return dfs
+
+def save_model(model, path, overwrite: bool = False):
+    if isinstance(path, str):
+        path = Path(path)
+    if os.path.exists(path):
+        warnings.warn(f"File '{path}' already exists and will be overwritten.", UserWarning)
+        if not overwrite:
+            return 0
+
+    with open(path, 'wb') as f:
+        pickle.dump(model, f)
+
+    return 1
+
+def load_model(path):
+    if isinstance(path, str):
+        path = Path(path)
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"File '{path}' does not exist.")
+
+    with open(path, 'rb') as f:
+        model = pickle.load(f)
+
+    return model
 
