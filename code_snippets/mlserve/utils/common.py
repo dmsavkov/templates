@@ -122,3 +122,16 @@ def load_model(path):
 
     return model
 
+def to_pathlib_path(path):
+    if isinstance(path, str):
+        path = Path(path)
+    return path
+
+def execute_or_exists(executor, path, overwrite: bool = False):
+    if not overwrite and os.path.exists(path):
+        print(f"File '{path}' already exists. Skipping execution.")
+        return 0
+    
+    result = executor()
+    return 1
+

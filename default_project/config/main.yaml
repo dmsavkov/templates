@@ -1,0 +1,7 @@
+random_state: 42
+verbose: true
+n_jobs: 8
+use_gpu: false
+target_col: ""
+mlflow:
+  tracking_uri: "file:////mlflow-data/mlruns"

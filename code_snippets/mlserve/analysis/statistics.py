@@ -21,7 +21,6 @@ import seaborn as sns
 from ..utils.common import find_shared_cols, get_obj_features
 from ..features.building_block_classes import SeparateDfFeatures
 from .broadcast_calculation import CalcMethods
-from ..config.paths import DRIFTS_DIR
 from ..features.cleaning import clip_values_based_cfg
 from ..dataclasses.wrangling import ClipColumns
 
@@ -35,7 +34,7 @@ from ..dataclasses.wrangling import ClipColumns
 # Probably the encapsulated type of features used per test is a bad code design. 
 
 def calculate_save_all_2ind_tests(train, test, shared_methods='default', 
-                                  return_results=True, saving_dir=DRIFTS_DIR):
+                                  return_results=True, saving_dir=None):
     tests = [
         [saving_dir / 'drift_detection_train_test.csv', DriftDetectionTests(train, test)],
         [saving_dir / 'two_samp_hypothesis_train_test.csv', TwoSampHypothesisTests(train, test)],
