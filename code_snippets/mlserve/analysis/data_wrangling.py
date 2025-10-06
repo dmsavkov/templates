@@ -8,7 +8,6 @@ from scipy import stats
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from .adv_cv import init_adv_cv
 from ..features.cleaning import handle_cat_and_missing_quick
 
 # default lgbm because it is more robust
@@ -120,4 +119,41 @@ def plot_miss_corrs(miss_corrs):
         ax.tick_params(axis='both', labelsize=20)
     plt.tight_layout()
     plt.show()
+
+def iqr_analysis(series):
+    q1 = series.quantile(0.25)
+    q3 = series.quantile(0.75)
+    iqr = q3 - q1
+    lower_bound = q1 - 1.5 * iqr
+    upper_bound = q3 + 1.5 * iqr
+    outliers = series[(series < lower_bound) | (series > upper_bound)]
+    return {
+        'Q1': q1,
+        'Q3': q3,
+        'IQR': iqr,
+        'Lower Bound': lower_bound,
+        'Upper Bound': upper_bound,
+        'Outliers': outliers,
+        'Num Outliers': len(outliers)
+    }
+
+def analyze_iqr_outliers(df, res_path=None):
+    if res_path is not None:
+        if os.path.exists(res_path):
+            print(f"File already exists. Loading it...")
+            return pd.read_csv(res_path, index_col='feature')
+
+    numeric_cols = df.select_dtypes(include=[np.number]).columns
+    outlier_results = {}
+
+    for col in tqdm(numeric_cols):
+        outlier_results[col] = iqr_analysis(df[col].dropna())
+
+    outlier_df = pd.DataFrame(outlier_results).T
+    outlier_df = outlier_df[['Q1', 'Q3', 'IQR', 'Lower Bound', 'Upper Bound', 'Num Outliers']]
+    outlier_df = np.round(outlier_df, 3)
+    
+    if res_path is not None:
+        outlier_df.to_csv(res_path, index_label='feature')
+    return outlier_df
 
