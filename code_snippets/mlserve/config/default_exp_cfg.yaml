@@ -1,0 +1,23 @@
+meta:
+  target_column: ""
+  device: "cpu"
+  n_jobs_global: 8
+  random_state_global: 42
+
+mlflow_meta:
+  experiment_name: ""
+  run_name: ""
+  description: ""
+  enabled: true
+
+data:
+  train_path: ""
+  test_path: ""
+
+model:
+  path: ""
+
+validation:
+  path: ""
+
+metrics: [""]
