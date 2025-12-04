@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from typing import List
 
+# Useful for absolutely productionized code.
+
 @dataclass
 class MissingColumns:
     small: List[str] = field(default_factory=lambda: [])
