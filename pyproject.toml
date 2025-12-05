@@ -3,8 +3,28 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mytemplates"
+name = "mlserve"
 version = "1.0"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "lightgbm",
+    "xgboost",
+    "optuna",
+    "optuna-integration",
+    "statsmodels",
+    "dcor",
+    "mlflow",
+    "matplotlib",
+    "seaborn",
+    "omegaconf",
+    "python-dotenv",
+    "nbconvert",
+    "jupyter",
+    "tqdm"
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["code_snippets/mlserve"]
