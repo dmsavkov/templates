@@ -9,14 +9,10 @@ mlflow:
   run_name: ""
   description: ""
 
-data:
+params:
   train_path: ""
   test_path: ""
+  validation_path: ""
+  model_path: ""
 
-model:
-  path: ""
-
-validation:
-  path: ""
-
-metrics: [""]
+metrics: []
