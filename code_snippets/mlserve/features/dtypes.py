@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+# TODO: also convert all object with cols to category, cols with 2 unique values to boolean
+
 class ConvertDtypeNumber(BaseEstimator, TransformerMixin):
     """
     A scikit-learn transformer to downcast numeric columns of a DataFrame 
