@@ -28,3 +28,5 @@ dependencies = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["code_snippets/mlserve"]
+
+# python -m build --wheel; kaggle d version
