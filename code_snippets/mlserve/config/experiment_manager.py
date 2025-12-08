@@ -59,6 +59,8 @@ class ExperimentConfigManager:
         )
         self.verbose = verbose
 
+        print("ExperimentConfigManager initialized. The project root is set to:", self.proj_root)
+
     def save(self, save_path: str | Path):
         self.__update()
         OmegaConf.save(self.config, Path(save_path))
@@ -120,8 +122,10 @@ class ExperimentConfigManager:
                 without_root_dir = self.proj_root.parent
 
                 if abs_path.is_relative_to(self.proj_root):
-                    #assert abs_path.exists(), f"Path {path} does not exist."
+                    assert abs_path.exists(), f"Path {path} does not exist."
                     rel_path = abs_path.relative_to(self.proj_root)
+                    # TODO: is it incentive to create and keep print statements?
+                    #print(f"Converted to a relative path {rel_path}. ")
 
                 elif abs_path.is_relative_to(without_root_dir): 
                     # have been cut to a relative version
