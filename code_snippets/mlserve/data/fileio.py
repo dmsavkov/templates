@@ -8,6 +8,7 @@ from shutil import copy2
 import pandas as pd
 import numpy as np
 import joblib
+import omegaconf
 
 class FilePathInOut:
     @staticmethod
@@ -44,6 +45,12 @@ class FilePathInOut:
                     np.savez(path, obj)
                 else:
                     raise_unsupported("np.ndarray")
+            case '.yaml' | '.yml':
+                if isinstance(obj, omegaconf.DictConfig) or isinstance(obj, dict):
+                    with open(path, 'w') as f:
+                        omegaconf.OmegaConf.save(config=obj, f=f.name)
+                else:
+                    raise_unsupported("omegaconf.DictConfig or dict")
             case _:
                 raise_unsupported("supported file types")
 
@@ -68,6 +75,8 @@ class FilePathInOut:
                 return np.load(path)
             case '.npz':
                 return np.load(path)
+            case '.yaml' | '.yml':
+                return omegaconf.OmegaConf.load(path)
             case _:
                 raise ValueError(f"Unsupported file extension: {path.suffix}")
             
