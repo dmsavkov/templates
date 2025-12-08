@@ -1,68 +1,72 @@
 import numpy as np
 import pandas as pd
-from sklearn.base import clone, BaseEstimator
-from sklearn.model_selection import StratifiedKFold, KFold
-from sklearn.metrics import roc_auc_score
+from sklearn.base import BaseEstimator, clone
 from sklearn.linear_model import LogisticRegression
-from lightgbm import LGBMClassifier
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import KFold, StratifiedKFold
 
-def get_inited_model(model_name, seed, verbose=0) -> BaseEstimator:
-    match model_name:
-        case 'logistic':
-            model = LogisticRegression(random_state=seed, verbose=verbose) 
-        case 'lgbm': 
-            model = LGBMClassifier(random_state=seed, verbose=[-1, 1][verbose > 0])
-        case _:
-            raise ValueError(f"Unknown model name: {model_name}. Supported: 'logistic', 'lgbm'.")
+from ..utils.scikit_dispatchers import MODEL_DISPATCHER
 
-    return model
 
 class AdversarialCV:
-    def __init__(self, model: BaseEstimator | str, rseed=42, verbose=1):
-        self.model = clone(model) if isinstance(model, BaseEstimator) \
-                        else get_inited_model(model, rseed, verbose)
+    """
+    Adversarial validation to gauge similarity between two datasets.
+
+    - Concatenates df1 (label 0) and df2 (label 1)
+    - Trains a classifier to separate them
+    - Reports ROC AUC per fold (higher = more separable = less representative)
+    """
+
+    def __init__(self, model: BaseEstimator | str = None, rseed: int = 42, verbose: int = 0):
+        if model is None:
+            model = LogisticRegression(max_iter=200, n_jobs=-1)
+        if isinstance(model, str):
+            model = MODEL_DISPATCHER[model](random_state=rseed, verbose=verbose)
+        self.model = clone(model)
         self.rseed = rseed
         self.verbose = verbose
 
-    def make_cv(self, df1, df2, cv=5, shuffle=True, fold_method=None):
-        model = clone(self.model)
-        res = np.zeros(shape=cv)
+    def make_cv(
+        self,
+        df1: pd.DataFrame,
+        df2: pd.DataFrame,
+        cv: int = 5,
+        stratified: bool = True,
+        return_models: bool = False,
+    ):
+        # align columns
         common_cols = list(set(df1.columns) & set(df2.columns))
-        # TODO fix and adapt importances
-
         df1 = df1[common_cols].copy()
         df2 = df2[common_cols].copy()
 
-        df1["test"] = 0
-        df2["test"] = 1
-
+        df1["__is_test__"] = 0
+        df2["__is_test__"] = 1
         df = pd.concat([df1, df2], axis=0)
-        X, y = df.drop("test", axis=1), df["test"]
-        
-        if isinstance(fold_method, str):
-            if fold_method == 'skf':
-                fold_method = StratifiedKFold(n_splits=cv, shuffle=shuffle, random_state=self.rseed)
-        
-        else: # including 'kf'
-            fold_method = KFold(n_splits=cv, shuffle=shuffle, random_state=self.rseed)
-       
-        importances = np.zeros(len(common_cols))
-        for i, (train_ix, test_ix) in enumerate(fold_method.split(X, y)):
-            model.fit(X.iloc[train_ix], y.iloc[train_ix])
-            
-            if hasattr(model, 'predict_proba'):
-                yhat = model.predict_proba(X.iloc[test_ix])[:, 1]
+        X, y = df.drop(columns="__is_test__"), df["__is_test__"]
+
+        splitter = (
+            StratifiedKFold(n_splits=cv, shuffle=True, random_state=self.rseed)
+            if stratified
+            else KFold(n_splits=cv, shuffle=True, random_state=self.rseed)
+        )
+
+        scores = np.zeros(cv)
+        models = []
+
+        for i, (tr, va) in enumerate(splitter.split(X, y)):
+            m = clone(self.model)
+            m.fit(X.iloc[tr], y.iloc[tr])
+
+            if hasattr(m, "predict_proba"):
+                pred = m.predict_proba(X.iloc[va])[:, 1]
             else:
-                yhat = model.predict(X.iloc[test_ix])
-                
-            res[i] = roc_auc_score(y.iloc[test_ix], yhat)
+                pred = m.predict(X.iloc[va])
 
-            #importances += model.feature_importances_
-        
-        if self.verbose > 0:
-            #importances = np.round(importances / cv, 2)
-            #print("Importances for the iteration: ")
-            #print(importances, df.columns[importances.argsort()[::-1][:20]])
-            pass
+            scores[i] = roc_auc_score(y.iloc[va], pred)
+            if return_models:
+                models.append(m)
 
-        return res
+            if self.verbose:
+                print(f"Fold {i+1}/{cv} AUC: {scores[i]:.4f}")
+
+        return (scores, models) if return_models else scores
