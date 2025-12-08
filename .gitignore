@@ -426,3 +426,6 @@ instructions.md
 catboost_info/
 mlflow-data/
 mlruns/
+mlflow.db
+
+/tests/
