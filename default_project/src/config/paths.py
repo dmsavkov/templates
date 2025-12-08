@@ -34,5 +34,6 @@ BASE_EXPERIMENT_PATH = BASE_CONFIG_DIR / "base_experiment.yaml"
 
 MLFLOW_DIR = PROJ_ROOT / "mlflow"
 MLARTIFACTS = MLFLOW_DIR / "mlruns"
+MLFLOW_DB = MLFLOW_DIR / "mlflow.db"
 
 TRAIN_PATH = PROJ_ROOT / "train.py"
