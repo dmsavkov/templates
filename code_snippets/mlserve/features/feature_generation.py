@@ -60,4 +60,8 @@ def add_external_aggregates(
             test[col_name] = test_key.map(aggr_map)
             new_cols.extend([col_name])
 
-    return train, test, new_cols
+    return {
+        "train": train,
+        "test": test,
+        "new_cols": new_cols
+    }
