@@ -1,6 +1,8 @@
 from sklearn.base import clone
 import numpy as np
 
+from mlserve.utils.scikit_dispatchers import METRICS_DISPATCHER
+
 def run_single_fold(model, X_train, y_train, X_val, X_test):
     fold_model = clone(model)
     fold_model.fit(X_train, y_train)
@@ -27,6 +29,10 @@ def run_cv(X, y, test, model, cv, metric_fns):
     oof = np.zeros(len(X))
     predictions = np.zeros(len(test))
     scores = np.zeros((len(metric_fns), n_splits))
+
+    metric_fns = [
+        METRICS_DISPATCHER[metric] if isinstance(metric, str) else metric for metric in metric_fns
+    ]
 
     for fold, (train_idx, val_idx) in enumerate(cv.split(X, y)):
         X_train_fold, y_train_fold = X.iloc[train_idx], y.iloc[train_idx]
